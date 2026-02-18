@@ -1,15 +1,18 @@
-import { ShoppingCart, MapPin, User } from "lucide-react";
+import { ShoppingCart, MapPin, User, Clock, LogOut } from "lucide-react";
 import { restaurantSettings } from "@/data/restaurant";
 import { useCart } from "@/context/CartContext";
 import { useLocation } from "@/context/LocationContext";
+import { useAuth } from "@/context/AuthContext";
 
 interface HeaderProps {
   onCartOpen: () => void;
+  onOrderHistory: () => void;
 }
 
-const Header = ({ onCartOpen }: HeaderProps) => {
+const Header = ({ onCartOpen, onOrderHistory }: HeaderProps) => {
   const { totalItems } = useCart();
   const { selectedLocation, setShowLocationPopup } = useLocation();
+  const { user, setShowAuthPopup, logout } = useAuth();
 
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-card shadow-sm">
@@ -37,14 +40,21 @@ const Header = ({ onCartOpen }: HeaderProps) => {
             <p className="text-sm font-semibold text-foreground">Deliver to ▾</p>
             <p className="text-xs text-muted-foreground">
               {selectedLocation
-                ? `${selectedLocation.area}, ${selectedLocation.city} • ETA ${selectedLocation.eta}`
-                : "Select location"}
+                ? `${selectedLocation.name} • ${selectedLocation.openTime}-${selectedLocation.closeTime}`
+                : "Select branch"}
             </p>
           </div>
         </button>
 
         {/* Actions */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2">
+          <button
+            onClick={onOrderHistory}
+            className="flex h-10 w-10 items-center justify-center rounded-full transition-colors hover:bg-muted"
+            title="Order History"
+          >
+            <Clock className="h-5 w-5 text-foreground" />
+          </button>
           <button
             onClick={onCartOpen}
             className="relative flex h-10 w-10 items-center justify-center rounded-full transition-colors hover:bg-muted"
@@ -56,9 +66,21 @@ const Header = ({ onCartOpen }: HeaderProps) => {
               </span>
             )}
           </button>
-          <button className="hidden rounded-full border border-border px-4 py-2 text-sm font-semibold transition-colors hover:bg-muted sm:block">
-            Sign In / Register
-          </button>
+          {user ? (
+            <div className="hidden items-center gap-2 sm:flex">
+              <span className="text-xs text-muted-foreground">{user.email}</span>
+              <button onClick={logout} className="rounded-full p-2 hover:bg-muted" title="Logout">
+                <LogOut className="h-4 w-4 text-foreground" />
+              </button>
+            </div>
+          ) : (
+            <button
+              onClick={() => setShowAuthPopup(true)}
+              className="hidden rounded-full border border-border px-4 py-2 text-sm font-semibold transition-colors hover:bg-muted sm:block"
+            >
+              Sign In / Register
+            </button>
+          )}
         </div>
       </div>
     </header>

@@ -1,16 +1,22 @@
 import React, { createContext, useContext, useState, ReactNode } from "react";
-import { MenuItem } from "@/data/restaurant";
 
 export interface CartItem {
-  item: MenuItem;
+  item: {
+    id: string | number;
+    name: string;
+    price: number;
+    image: string;
+    category?: string;
+    selectedSize?: string;
+  };
   quantity: number;
 }
 
 interface CartContextType {
   items: CartItem[];
-  addToCart: (item: MenuItem) => void;
-  removeFromCart: (itemId: string) => void;
-  updateQuantity: (itemId: string, quantity: number) => void;
+  addToCart: (item: CartItem["item"]) => void;
+  removeFromCart: (itemId: string | number) => void;
+  updateQuantity: (itemId: string | number, quantity: number) => void;
   totalItems: number;
   totalPrice: number;
   clearCart: () => void;
@@ -21,23 +27,26 @@ const CartContext = createContext<CartContextType | undefined>(undefined);
 export const CartProvider = ({ children }: { children: ReactNode }) => {
   const [items, setItems] = useState<CartItem[]>([]);
 
-  const addToCart = (item: MenuItem) => {
+  const getKey = (item: CartItem["item"]) => `${item.id}-${item.selectedSize || "default"}`;
+
+  const addToCart = (item: CartItem["item"]) => {
     setItems((prev) => {
-      const existing = prev.find((ci) => ci.item.id === item.id);
+      const key = getKey(item);
+      const existing = prev.find((ci) => getKey(ci.item) === key);
       if (existing) {
         return prev.map((ci) =>
-          ci.item.id === item.id ? { ...ci, quantity: ci.quantity + 1 } : ci
+          getKey(ci.item) === key ? { ...ci, quantity: ci.quantity + 1 } : ci
         );
       }
       return [...prev, { item, quantity: 1 }];
     });
   };
 
-  const removeFromCart = (itemId: string) => {
+  const removeFromCart = (itemId: string | number) => {
     setItems((prev) => prev.filter((ci) => ci.item.id !== itemId));
   };
 
-  const updateQuantity = (itemId: string, quantity: number) => {
+  const updateQuantity = (itemId: string | number, quantity: number) => {
     if (quantity <= 0) {
       removeFromCart(itemId);
       return;
