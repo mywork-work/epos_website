@@ -4,6 +4,7 @@ import Header from "@/components/Header";
 import HeroBanner from "@/components/HeroBanner";
 import CategoryBar from "@/components/CategoryBar";
 import MenuSection from "@/components/MenuSection";
+import DealsSection from "@/components/DealsSection";
 import CartDrawer from "@/components/CartDrawer";
 import CheckoutDrawer from "@/components/CheckoutDrawer";
 import OrderHistory from "@/components/OrderHistory";
@@ -11,39 +12,48 @@ import Footer from "@/components/Footer";
 import LocationPopup from "@/components/LocationPopup";
 import AuthPopup from "@/components/AuthPopup";
 import { useLocation } from "@/context/LocationContext";
-import { fetchMenuItems, fetchMenus, ApiMenuItem } from "@/services/api";
+import { fetchMenuItemsAndDeals, ApiMenuItem, ApiDeal } from "@/services/api";
 
 const Index = () => {
   const { selectedLocation } = useLocation();
   const [menuItems, setMenuItems] = useState<ApiMenuItem[]>([]);
+  const [deals, setDeals] = useState<ApiDeal[]>([]);
   const [loading, setLoading] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
 
-  // Fetch menu items when outlet is selected
   useEffect(() => {
     if (!selectedLocation) return;
     setLoading(true);
-    fetchMenuItems(selectedLocation.id)
-      .then(setMenuItems)
-      .catch(() => setMenuItems([]))
+    fetchMenuItemsAndDeals(selectedLocation.id)
+      .then(({ menuItems, deals }) => {
+        setMenuItems(menuItems);
+        setDeals(deals);
+      })
+      .catch(() => {
+        setMenuItems([]);
+        setDeals([]);
+      })
       .finally(() => setLoading(false));
   }, [selectedLocation]);
 
-  // Derive categories from menu items
   const categories = useMemo(() => {
     const cats = [...new Set(menuItems.map((item) => item.Menu.name))];
     return cats;
   }, [menuItems]);
 
+  const allCategories = useMemo(() => {
+    return deals.length > 0 ? ["Deals", ...categories] : categories;
+  }, [deals, categories]);
+
   const [activeCategory, setActiveCategory] = useState("");
 
   useEffect(() => {
-    if (categories.length > 0 && !categories.includes(activeCategory)) {
-      setActiveCategory(categories[0]);
+    if (allCategories.length > 0 && !allCategories.includes(activeCategory)) {
+      setActiveCategory(allCategories[0]);
     }
-  }, [categories]);
+  }, [allCategories]);
 
   const handleCategorySelect = (cat: string) => {
     setActiveCategory(cat);
@@ -60,8 +70,8 @@ const Index = () => {
       <Header onCartOpen={() => setCartOpen(true)} onOrderHistory={() => setHistoryOpen(true)} />
       <HeroBanner />
 
-      {selectedLocation && categories.length > 0 && (
-        <CategoryBar categories={categories} activeCategory={activeCategory} onSelect={handleCategorySelect} />
+      {selectedLocation && allCategories.length > 0 && (
+        <CategoryBar categories={allCategories} activeCategory={activeCategory} onSelect={handleCategorySelect} />
       )}
 
       <main className="mx-auto max-w-7xl px-4">
@@ -74,14 +84,17 @@ const Index = () => {
             <p className="text-lg font-semibold">Please select a branch to view the menu</p>
           </div>
         ) : (
-          categories.map((cat) => (
-            <MenuSection
-              key={cat}
-              id={`section-${cat}`}
-              title={cat}
-              items={menuItems.filter((item) => item.Menu.name === cat)}
-            />
-          ))
+          <>
+            <DealsSection deals={deals} />
+            {categories.map((cat) => (
+              <MenuSection
+                key={cat}
+                id={`section-${cat}`}
+                title={cat}
+                items={menuItems.filter((item) => item.Menu.name === cat)}
+              />
+            ))}
+          </>
         )}
       </main>
 
