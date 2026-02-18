@@ -1,9 +1,15 @@
 import React, { createContext, useContext, useState, ReactNode } from "react";
-import { Location } from "@/data/restaurant";
+
+export interface SelectedOutlet {
+  id: number;
+  name: string;
+  openTime: string;
+  closeTime: string;
+}
 
 interface LocationContextType {
-  selectedLocation: Location | null;
-  setSelectedLocation: (loc: Location) => void;
+  selectedLocation: SelectedOutlet | null;
+  setSelectedLocation: (loc: SelectedOutlet) => void;
   showLocationPopup: boolean;
   setShowLocationPopup: (show: boolean) => void;
 }
@@ -11,7 +17,7 @@ interface LocationContextType {
 const LocationContext = createContext<LocationContextType | undefined>(undefined);
 
 export const LocationProvider = ({ children }: { children: ReactNode }) => {
-  const [selectedLocation, setSelectedLocation] = useState<Location | null>(null);
+  const [selectedLocation, setSelectedLocation] = useState<SelectedOutlet | null>(null);
   const [showLocationPopup, setShowLocationPopup] = useState(true);
 
   return (

@@ -1,11 +1,12 @@
-import { categories } from "@/data/restaurant";
+import { useState } from "react";
 
 interface CategoryBarProps {
+  categories: string[];
   activeCategory: string;
   onSelect: (cat: string) => void;
 }
 
-const CategoryBar = ({ activeCategory, onSelect }: CategoryBarProps) => {
+const CategoryBar = ({ categories, activeCategory, onSelect }: CategoryBarProps) => {
   return (
     <div className="sticky top-[61px] z-30 category-bar overflow-x-auto shadow-sm">
       <div className="mx-auto flex max-w-7xl gap-1 px-4 py-2">

@@ -1,23 +1,36 @@
-import { MapPin, Search } from "lucide-react";
-import { useState } from "react";
-import { locations } from "@/data/restaurant";
+import { MapPin, Search, Loader2 } from "lucide-react";
+import { useState, useEffect } from "react";
 import { useLocation } from "@/context/LocationContext";
+import { fetchOutlets, ApiOutlet } from "@/services/api";
 
 const LocationPopup = () => {
   const { showLocationPopup, setShowLocationPopup, setSelectedLocation } = useLocation();
   const [search, setSearch] = useState("");
+  const [outlets, setOutlets] = useState<ApiOutlet[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    if (showLocationPopup) {
+      fetchOutlets()
+        .then(setOutlets)
+        .catch(() => setOutlets([]))
+        .finally(() => setLoading(false));
+    }
+  }, [showLocationPopup]);
 
   if (!showLocationPopup) return null;
 
-  const filtered = locations.filter(
-    (l) =>
-      l.name.toLowerCase().includes(search.toLowerCase()) ||
-      l.area.toLowerCase().includes(search.toLowerCase()) ||
-      l.city.toLowerCase().includes(search.toLowerCase())
+  const filtered = outlets.filter((l) =>
+    l.name.toLowerCase().includes(search.toLowerCase())
   );
 
-  const handleSelect = (loc: typeof locations[0]) => {
-    setSelectedLocation(loc);
+  const handleSelect = (outlet: ApiOutlet) => {
+    setSelectedLocation({
+      id: outlet.id,
+      name: outlet.name,
+      openTime: outlet.openTime,
+      closeTime: outlet.closeTime,
+    });
     setShowLocationPopup(false);
   };
 
@@ -29,7 +42,7 @@ const LocationPopup = () => {
             <MapPin className="h-6 w-6 text-primary-foreground" />
           </div>
           <div>
-            <h2 className="text-xl font-bold text-card-foreground">Select Your Location</h2>
+            <h2 className="text-xl font-bold text-card-foreground">Select Your Branch</h2>
             <p className="text-sm text-muted-foreground">Choose a nearby restaurant for delivery</p>
           </div>
         </div>
@@ -38,7 +51,7 @@ const LocationPopup = () => {
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <input
             type="text"
-            placeholder="Search area or branch..."
+            placeholder="Search branch..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="w-full rounded-lg border border-border bg-background py-3 pl-10 pr-4 text-sm focus:outline-none focus:ring-2 focus:ring-primary"
@@ -46,21 +59,29 @@ const LocationPopup = () => {
         </div>
 
         <div className="max-h-64 space-y-2 overflow-y-auto">
-          {filtered.map((loc) => (
-            <button
-              key={loc.id}
-              onClick={() => handleSelect(loc)}
-              className="flex w-full items-center gap-3 rounded-lg border border-border p-3 transition-colors hover:bg-secondary/30"
-            >
-              <MapPin className="h-5 w-5 shrink-0 text-primary" />
-              <div className="text-left">
-                <p className="font-semibold text-card-foreground">{loc.name}</p>
-                <p className="text-xs text-muted-foreground">
-                  {loc.area}, {loc.city} • ETA {loc.eta}
-                </p>
-              </div>
-            </button>
-          ))}
+          {loading ? (
+            <div className="flex items-center justify-center py-8">
+              <Loader2 className="h-6 w-6 animate-spin text-primary" />
+            </div>
+          ) : filtered.length === 0 ? (
+            <p className="py-4 text-center text-sm text-muted-foreground">No branches found</p>
+          ) : (
+            filtered.map((outlet) => (
+              <button
+                key={outlet.id}
+                onClick={() => handleSelect(outlet)}
+                className="flex w-full items-center gap-3 rounded-lg border border-border p-3 transition-colors hover:bg-secondary/30"
+              >
+                <MapPin className="h-5 w-5 shrink-0 text-primary" />
+                <div className="text-left">
+                  <p className="font-semibold text-card-foreground">{outlet.name}</p>
+                  <p className="text-xs text-muted-foreground">
+                    Open: {outlet.openTime} - {outlet.closeTime}
+                  </p>
+                </div>
+              </button>
+            ))
+          )}
         </div>
       </div>
     </div>
