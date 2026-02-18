@@ -5,6 +5,7 @@ import HeroBanner from "@/components/HeroBanner";
 import CategoryBar from "@/components/CategoryBar";
 import MenuSection from "@/components/MenuSection";
 import DealsSection from "@/components/DealsSection";
+import DealsBanner from "@/components/DealsBanner";
 import CartDrawer from "@/components/CartDrawer";
 import CheckoutDrawer from "@/components/CheckoutDrawer";
 import OrderHistory from "@/components/OrderHistory";
@@ -12,17 +13,39 @@ import Footer from "@/components/Footer";
 import LocationPopup from "@/components/LocationPopup";
 import AuthPopup from "@/components/AuthPopup";
 import { useLocation } from "@/context/LocationContext";
-import { fetchMenuItemsAndDeals, ApiMenuItem, ApiDeal } from "@/services/api";
+import { fetchMenuItemsAndDeals, fetchOutlets, ApiMenuItem, ApiDeal } from "@/services/api";
 
 const Index = () => {
   const { selectedLocation } = useLocation();
   const [menuItems, setMenuItems] = useState<ApiMenuItem[]>([]);
   const [deals, setDeals] = useState<ApiDeal[]>([]);
+  const [allDeals, setAllDeals] = useState<ApiDeal[]>([]);
   const [loading, setLoading] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [historyOpen, setHistoryOpen] = useState(false);
 
+  // Fetch deals from all outlets on mount for the banner
+  useEffect(() => {
+    fetchOutlets()
+      .then(async (outlets) => {
+        const allDealsArr: ApiDeal[] = [];
+        for (const outlet of outlets) {
+          try {
+            const { deals } = await fetchMenuItemsAndDeals(outlet.id);
+            deals.forEach((d) => {
+              if (!allDealsArr.find((ad) => ad.id === d.id)) {
+                allDealsArr.push(d);
+              }
+            });
+          } catch {}
+        }
+        setAllDeals(allDealsArr);
+      })
+      .catch(() => {});
+  }, []);
+
+  // Fetch menu items + deals for selected outlet
   useEffect(() => {
     if (!selectedLocation) return;
     setLoading(true);
@@ -39,13 +62,14 @@ const Index = () => {
   }, [selectedLocation]);
 
   const categories = useMemo(() => {
-    const cats = [...new Set(menuItems.map((item) => item.Menu.name))];
-    return cats;
+    return [...new Set(menuItems.map((item) => item.Menu.name))];
   }, [menuItems]);
 
+  const displayDeals = deals.length > 0 ? deals : allDeals;
+
   const allCategories = useMemo(() => {
-    return deals.length > 0 ? ["Deals", ...categories] : categories;
-  }, [deals, categories]);
+    return displayDeals.length > 0 ? ["Deals", ...categories] : categories;
+  }, [displayDeals, categories]);
 
   const [activeCategory, setActiveCategory] = useState("");
 
@@ -67,8 +91,15 @@ const Index = () => {
     <div className="min-h-screen bg-background">
       <LocationPopup />
       <AuthPopup />
-      <Header onCartOpen={() => setCartOpen(true)} onOrderHistory={() => setHistoryOpen(true)} />
+      <Header
+        onCartOpen={() => setCartOpen(true)}
+        onOrderHistory={() => setHistoryOpen(true)}
+        hasDeals={displayDeals.length > 0}
+      />
       <HeroBanner />
+
+      {/* Deals Banner - always shown if deals exist */}
+      {displayDeals.length > 0 && <DealsBanner deals={displayDeals} />}
 
       {selectedLocation && allCategories.length > 0 && (
         <CategoryBar categories={allCategories} activeCategory={activeCategory} onSelect={handleCategorySelect} />
@@ -85,7 +116,7 @@ const Index = () => {
           </div>
         ) : (
           <>
-            <DealsSection deals={deals} />
+            <DealsSection deals={displayDeals} />
             {categories.map((cat) => (
               <MenuSection
                 key={cat}
