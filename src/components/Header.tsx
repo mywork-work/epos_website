@@ -1,4 +1,4 @@
-import { ShoppingCart, MapPin, User, Clock, LogOut } from "lucide-react";
+import { ShoppingCart, MapPin, User, Clock, LogOut, Flame } from "lucide-react";
 import { restaurantSettings } from "@/data/restaurant";
 import { useCart } from "@/context/CartContext";
 import { useLocation } from "@/context/LocationContext";
@@ -7,9 +7,10 @@ import { useAuth } from "@/context/AuthContext";
 interface HeaderProps {
   onCartOpen: () => void;
   onOrderHistory: () => void;
+  hasDeals?: boolean;
 }
 
-const Header = ({ onCartOpen, onOrderHistory }: HeaderProps) => {
+const Header = ({ onCartOpen, onOrderHistory, hasDeals }: HeaderProps) => {
   const { totalItems } = useCart();
   const { selectedLocation, setShowLocationPopup } = useLocation();
   const { user, setShowAuthPopup, logout } = useAuth();
@@ -47,7 +48,20 @@ const Header = ({ onCartOpen, onOrderHistory }: HeaderProps) => {
         </button>
 
         {/* Actions */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1 sm:gap-2">
+          {hasDeals && (
+            <button
+              onClick={() => {
+                const el = document.getElementById("section-deals");
+                if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+              }}
+              className="flex items-center gap-1 rounded-full bg-primary/10 px-3 py-2 text-xs font-bold text-primary transition-colors hover:bg-primary/20"
+              title="View Deals"
+            >
+              <Flame className="h-4 w-4" />
+              <span className="hidden sm:inline">Deals</span>
+            </button>
+          )}
           <button
             onClick={onOrderHistory}
             className="flex h-10 w-10 items-center justify-center rounded-full transition-colors hover:bg-muted"
