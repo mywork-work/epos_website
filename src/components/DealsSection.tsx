@@ -25,13 +25,27 @@ const DealsSection = ({ deals }: DealsSectionProps) => {
   // Collect all included item names for display
   const getDealItemNames = (deal: ApiDeal) => {
     const names: string[] = [];
+    if (!deal.items || !Array.isArray(deal.items)) return names;
     deal.items.forEach((menu) => {
+      if (!menu.menuItems || !Array.isArray(menu.menuItems)) return;
       menu.menuItems.forEach((mi) => {
-        const label = `${mi.menuItem.name} (${mi.size})`;
+        const itemName = mi.menuItem?.name || "Item";
+        const label = mi.size ? `${itemName} (${mi.size})` : itemName;
         if (!names.includes(label)) names.push(label);
       });
     });
     return names;
+  };
+
+  const getTotalValue = (deal: ApiDeal) => {
+    if (!deal.items || !Array.isArray(deal.items)) return 0;
+    return deal.items.reduce(
+      (sum, menu) => {
+        if (!menu.menuItems || !Array.isArray(menu.menuItems)) return sum;
+        return sum + menu.menuItems.reduce((s, mi) => s + (mi.price ? parseFloat(mi.price) : 0), 0);
+      },
+      0
+    );
   };
 
   return (
@@ -47,10 +61,7 @@ const DealsSection = ({ deals }: DealsSectionProps) => {
         {deals.filter((d) => d.status).map((deal) => {
           const imgUrl = getImageUrl(deal.image);
           const itemNames = getDealItemNames(deal);
-          const totalValue = deal.items.reduce(
-            (sum, menu) => sum + menu.menuItems.reduce((s, mi) => s + parseFloat(mi.price), 0),
-            0
-          );
+          const totalValue = getTotalValue(deal);
           const savings = totalValue - parseFloat(deal.price);
 
           return (
