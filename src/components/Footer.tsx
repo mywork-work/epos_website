@@ -1,8 +1,8 @@
 import { MapPin, Phone, Mail, Clock, Facebook, Instagram, Twitter } from "lucide-react";
-import { restaurantSettings } from "@/data/restaurant";
+import { useWebSettings } from "@/context/WebSettingsContext";
 
 const Footer = () => {
-  const s = restaurantSettings;
+  const { settings } = useWebSettings();
 
   return (
     <footer className="mt-12 bg-foreground text-background">
@@ -10,50 +10,55 @@ const Footer = () => {
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
           {/* Brand */}
           <div>
-            <h3 className="mb-3 text-xl font-display">{s.name}</h3>
-            <p className="text-sm opacity-70">{s.tagline}</p>
+            <h3 className="mb-3 text-xl font-display">{settings.footerName}</h3>
+            <p className="text-sm opacity-70">Delivery: ~{settings.deliveryTime}</p>
           </div>
 
           {/* Contact */}
           <div>
             <h4 className="mb-3 font-bold">Contact</h4>
             <div className="space-y-2 text-sm opacity-70">
-              <p className="flex items-center gap-2"><MapPin className="h-4 w-4" /> {s.address}</p>
-              <p className="flex items-center gap-2"><Phone className="h-4 w-4" /> {s.phone}</p>
-              <p className="flex items-center gap-2"><Mail className="h-4 w-4" /> {s.email}</p>
+              {settings.footerContactNumber && (
+                <p className="flex items-center gap-2"><Phone className="h-4 w-4" /> {settings.footerContactNumber}</p>
+              )}
+              {settings.footerEmail && (
+                <p className="flex items-center gap-2"><Mail className="h-4 w-4" /> {settings.footerEmail}</p>
+              )}
             </div>
           </div>
 
-          {/* Hours */}
-          <div>
-            <h4 className="mb-3 font-bold">Opening Hours</h4>
-            <div className="space-y-2 text-sm opacity-70">
-              <p className="flex items-center gap-2">
-                <Clock className="h-4 w-4" /> {s.openTime} - {s.closeTime}
-              </p>
-              <p>Delivery: ~{s.deliveryTime}</p>
+          {/* Locations */}
+          {settings.footerLocations.length > 0 && (
+            <div>
+              <h4 className="mb-3 font-bold">Locations</h4>
+              <div className="space-y-2 text-sm opacity-70">
+                {settings.footerLocations.map((loc, i) => (
+                  <p key={i} className="flex items-center gap-2">
+                    <MapPin className="h-4 w-4 shrink-0" /> {loc.address}, {loc.city}
+                  </p>
+                ))}
+              </div>
             </div>
-          </div>
+          )}
 
-          {/* Social */}
-          <div>
-            <h4 className="mb-3 font-bold">Follow Us</h4>
-            <div className="flex gap-3">
-              <a href={s.socialLinks.facebook} className="flex h-10 w-10 items-center justify-center rounded-full bg-background/10 transition hover:bg-background/20">
-                <Facebook className="h-5 w-5" />
-              </a>
-              <a href={s.socialLinks.instagram} className="flex h-10 w-10 items-center justify-center rounded-full bg-background/10 transition hover:bg-background/20">
-                <Instagram className="h-5 w-5" />
-              </a>
-              <a href={s.socialLinks.twitter} className="flex h-10 w-10 items-center justify-center rounded-full bg-background/10 transition hover:bg-background/20">
-                <Twitter className="h-5 w-5" />
-              </a>
+          {/* Opening Hours */}
+          {Object.keys(settings.openingHours).length > 0 && (
+            <div>
+              <h4 className="mb-3 font-bold">Opening Hours</h4>
+              <div className="space-y-1 text-sm opacity-70">
+                {Object.entries(settings.openingHours).map(([day, hours]) => (
+                  <p key={day} className="flex items-center gap-2">
+                    <Clock className="h-4 w-4 shrink-0" />
+                    <span className="capitalize">{day}:</span> {hours}
+                  </p>
+                ))}
+              </div>
             </div>
-          </div>
+          )}
         </div>
 
         <div className="mt-8 border-t border-background/20 pt-6 text-center text-sm opacity-50">
-          {s.footerText}
+          © {new Date().getFullYear()} {settings.footerName}. All rights reserved.
         </div>
       </div>
     </footer>

@@ -1,5 +1,5 @@
 import { ShoppingCart, MapPin, User, Clock, LogOut, Flame } from "lucide-react";
-import { restaurantSettings } from "@/data/restaurant";
+import { useWebSettings } from "@/context/WebSettingsContext";
 import { useCart } from "@/context/CartContext";
 import { useLocation } from "@/context/LocationContext";
 import { useAuth } from "@/context/AuthContext";
@@ -14,20 +14,28 @@ const Header = ({ onCartOpen, onOrderHistory, hasDeals }: HeaderProps) => {
   const { totalItems } = useCart();
   const { selectedLocation, setShowLocationPopup } = useLocation();
   const { user, setShowAuthPopup, logout } = useAuth();
+  const { settings } = useWebSettings();
 
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-card shadow-sm">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3">
         {/* Logo */}
         <div className="flex items-center gap-2">
-          <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary">
-            <span className="text-lg font-bold text-primary-foreground">🍕</span>
-          </div>
+          {settings.headerLogo ? (
+            <img
+              src={settings.headerLogo}
+              alt={settings.headerName}
+              className="h-10 w-10 rounded-full object-cover"
+            />
+          ) : (
+            <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary">
+              <span className="text-lg font-bold text-primary-foreground">🍕</span>
+            </div>
+          )}
           <div>
             <h1 className="text-lg font-bold leading-tight text-card-foreground font-display">
-              {restaurantSettings.name}
+              {settings.headerName}
             </h1>
-            <p className="text-[10px] text-muted-foreground">{restaurantSettings.tagline}</p>
           </div>
         </div>
 

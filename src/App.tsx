@@ -6,6 +6,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { CartProvider } from "@/context/CartContext";
 import { LocationProvider } from "@/context/LocationContext";
 import { AuthProvider } from "@/context/AuthContext";
+import { WebSettingsProvider } from "@/context/WebSettingsContext";
 import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
 
@@ -14,9 +15,10 @@ const queryClient = new QueryClient();
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
-      <AuthProvider>
-        <LocationProvider>
-          <CartProvider>
+      <WebSettingsProvider>
+        <AuthProvider>
+          <LocationProvider>
+            <CartProvider>
             <Toaster />
             <Sonner />
             <BrowserRouter>
@@ -25,9 +27,10 @@ const App = () => (
                 <Route path="*" element={<NotFound />} />
               </Routes>
             </BrowserRouter>
-          </CartProvider>
-        </LocationProvider>
-      </AuthProvider>
+            </CartProvider>
+          </LocationProvider>
+        </AuthProvider>
+      </WebSettingsProvider>
     </TooltipProvider>
   </QueryClientProvider>
 );
