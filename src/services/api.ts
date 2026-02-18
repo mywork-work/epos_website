@@ -1,4 +1,5 @@
-const API_BASE = "http://72.60.28.176:3004";
+const IMAGE_BASE = "http://72.60.28.176:3004";
+const API_BASE = "";
 
 export interface ApiOutlet {
   id: number;
@@ -68,7 +69,7 @@ export interface ApiMenuItemsResponse {
 export const getImageUrl = (path: string) => {
   if (!path) return "";
   if (path.startsWith("http")) return path;
-  return `${API_BASE}${path}`;
+  return `${IMAGE_BASE}${path}`;
 };
 
 export const fetchOutlets = async (): Promise<ApiOutlet[]> => {
