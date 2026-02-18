@@ -35,10 +35,34 @@ export interface ApiMenuItem {
   MenuItemVariations: ApiMenuItemVariation[];
 }
 
+export interface ApiDealItem {
+  menuItemVariationId: number;
+  size: string;
+  price: string;
+  menuItem: { id: number; name: string };
+}
+
+export interface ApiDealMenu {
+  menuId: number;
+  name: string;
+  menuItems: ApiDealItem[];
+}
+
+export interface ApiDeal {
+  id: number;
+  name: string;
+  description: string;
+  price: string;
+  quantity: number;
+  status: boolean;
+  image: string;
+  items: ApiDealMenu[];
+}
+
 export interface ApiMenuItemsResponse {
   success: boolean;
   menuItems: ApiMenuItem[];
-  deals: any[];
+  deals: ApiDeal[];
 }
 
 export const getImageUrl = (path: string) => {
@@ -60,11 +84,17 @@ export const fetchMenus = async (outletId: number): Promise<ApiMenu[]> => {
   return data.menus || [];
 };
 
-export const fetchMenuItems = async (outletId: number): Promise<ApiMenuItem[]> => {
+export const fetchMenuItemsAndDeals = async (outletId: number): Promise<{ menuItems: ApiMenuItem[]; deals: ApiDeal[] }> => {
   const res = await fetch(`${API_BASE}/api/menueItems/${outletId}`);
   if (!res.ok) throw new Error("Failed to fetch menu items");
   const data: ApiMenuItemsResponse = await res.json();
-  return data.menuItems || [];
+  return { menuItems: data.menuItems || [], deals: data.deals || [] };
+};
+
+// Keep backward compat
+export const fetchMenuItems = async (outletId: number): Promise<ApiMenuItem[]> => {
+  const { menuItems } = await fetchMenuItemsAndDeals(outletId);
+  return menuItems;
 };
 
 export const loginUser = async (email: string, password: string) => {
