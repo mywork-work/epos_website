@@ -1,7 +1,4 @@
-const isDev = import.meta.env.DEV;
-
-const IMAGE_BASE = isDev ? "" : "http://72.60.28.176:3004";
-const API_BASE = isDev ? "" : "http://72.60.28.176:3004";
+import { getConfig } from "@/config";
 
 export interface ApiOutlet {
   id: number;
@@ -71,16 +68,19 @@ export interface ApiMenuItemsResponse {
 export const getImageUrl = (path: string) => {
   if (!path) return "";
   if (path.startsWith("http")) return path;
-  return `${IMAGE_BASE}${path}`;
+  const { API_BASE } = getConfig();
+  return `${API_BASE}${path}`;
 };
 
 export const fetchOutlets = async (): Promise<ApiOutlet[]> => {
+  const { API_BASE } = getConfig();
   const res = await fetch(`${API_BASE}/api/outlets/List`);
   if (!res.ok) throw new Error("Failed to fetch outlets");
   return res.json();
 };
 
 export const fetchMenus = async (outletId: number): Promise<ApiMenu[]> => {
+  const { API_BASE } = getConfig();
   const res = await fetch(`${API_BASE}/api/menus/${outletId}`);
   if (!res.ok) throw new Error("Failed to fetch menus");
   const data = await res.json();
@@ -88,6 +88,7 @@ export const fetchMenus = async (outletId: number): Promise<ApiMenu[]> => {
 };
 
 export const fetchMenuItemsAndDeals = async (outletId: number): Promise<{ menuItems: ApiMenuItem[]; deals: ApiDeal[] }> => {
+  const { API_BASE } = getConfig();
   const res = await fetch(`${API_BASE}/api/menueItems/${outletId}`);
   if (!res.ok) throw new Error("Failed to fetch menu items");
   const data: ApiMenuItemsResponse = await res.json();
@@ -101,6 +102,7 @@ export const fetchMenuItems = async (outletId: number): Promise<ApiMenuItem[]> =
 };
 
 export const loginUser = async (email: string, password: string) => {
+  const { API_BASE } = getConfig();
   const res = await fetch(`${API_BASE}/api/login`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -111,6 +113,7 @@ export const loginUser = async (email: string, password: string) => {
 };
 
 export const registerUser = async (email: string, password: string) => {
+  const { API_BASE } = getConfig();
   const res = await fetch(`${API_BASE}/api/lregister`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -135,6 +138,7 @@ export interface OrderPayload {
 }
 
 export const placeOrder = async (token: string, payload: OrderPayload) => {
+  const { API_BASE } = getConfig();
   const res = await fetch(`${API_BASE}/api/onlineOrder`, {
     method: "POST",
     headers: {
