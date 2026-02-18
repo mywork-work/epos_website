@@ -1,8 +1,5 @@
 import { createContext, useContext, useEffect, useState, ReactNode } from "react";
-
-const isDev = import.meta.env.DEV;
-const IMAGE_BASE = isDev ? "" : "http://72.60.28.176:5000";
-const WEB_SETTINGS_URL = isDev ? "/api/webSetting" : "http://72.60.28.176:5000/api/webSetting";
+import { getConfig } from "@/config";
 
 export interface WebSettings {
   headerLogo: string;
@@ -38,8 +35,11 @@ export const WebSettingsProvider = ({ children }: { children: ReactNode }) => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    console.log("[WebSettings] Fetching from", WEB_SETTINGS_URL);
-    fetch(WEB_SETTINGS_URL)
+    const { WEB_SETTINGS_BASE } = getConfig();
+    const url = `${WEB_SETTINGS_BASE}/api/webSetting`;
+    console.log("[WebSettings] Fetching from", url);
+
+    fetch(url)
       .then((res) => {
         console.log("[WebSettings] Response status:", res.status);
         return res.json();
@@ -48,7 +48,6 @@ export const WebSettingsProvider = ({ children }: { children: ReactNode }) => {
         console.log("[WebSettings] Raw API response:", JSON.stringify(json));
         if (json.success && json.data) {
           const d = json.data;
-          console.log("[WebSettings] Data received:", JSON.stringify(d));
           let locations: { city: string; address: string }[] = [];
           try {
             locations = typeof d.footerLocations === "string" ? JSON.parse(d.footerLocations) : d.footerLocations || [];
@@ -61,9 +60,8 @@ export const WebSettingsProvider = ({ children }: { children: ReactNode }) => {
           } catch (e) {
             console.error("[WebSettings] Error parsing openingHours:", e);
           }
-          const logoUrl = d.headerLogo ? `${IMAGE_BASE}${d.headerLogo}` : "";
+          const logoUrl = d.headerLogo ? `${WEB_SETTINGS_BASE}${d.headerLogo}` : "";
           const name = d.headerName || defaultSettings.headerName;
-          console.log("[WebSettings] Logo URL:", logoUrl, "| Name:", name);
 
           document.title = name;
           if (logoUrl) {
@@ -87,8 +85,6 @@ export const WebSettingsProvider = ({ children }: { children: ReactNode }) => {
             deliveryTime: d.deliveryTime || defaultSettings.deliveryTime,
           });
           console.log("[WebSettings] Settings updated successfully");
-        } else {
-          console.warn("[WebSettings] API response missing success or data:", json);
         }
       })
       .catch((err) => {
