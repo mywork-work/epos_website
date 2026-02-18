@@ -1,4 +1,4 @@
-import { useCallback, useSyncExternalStore } from "react";
+import { useCallback, useState, useEffect } from "react";
 
 export interface OrderRecord {
   id: string;
@@ -16,25 +16,31 @@ export interface OrderRecord {
   outletName: string;
 }
 
-// Shared external store so all consumers see the same data
-let listeners: (() => void)[] = [];
-const getSnapshot = (): OrderRecord[] => {
+const getOrders = (): OrderRecord[] => {
   const saved = localStorage.getItem("order_history");
   return saved ? JSON.parse(saved) : [];
 };
-const subscribe = (cb: () => void) => {
-  listeners.push(cb);
-  return () => { listeners = listeners.filter((l) => l !== cb); };
-};
+
+// Simple event-based approach instead of useSyncExternalStore
+let listeners: Array<() => void> = [];
 const notify = () => listeners.forEach((l) => l());
 
 export const useOrderHistory = () => {
-  const orders = useSyncExternalStore(subscribe, getSnapshot);
+  const [orders, setOrders] = useState<OrderRecord[]>(getOrders);
+
+  useEffect(() => {
+    const handler = () => setOrders(getOrders());
+    listeners.push(handler);
+    return () => {
+      listeners = listeners.filter((l) => l !== handler);
+    };
+  }, []);
 
   const addOrder = useCallback((order: OrderRecord) => {
-    const prev = getSnapshot();
+    const prev = getOrders();
     const next = [order, ...prev];
     localStorage.setItem("order_history", JSON.stringify(next));
+    setOrders(next);
     notify();
   }, []);
 

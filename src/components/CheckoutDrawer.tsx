@@ -24,6 +24,7 @@ const CheckoutDrawer = ({ isOpen, onClose }: CheckoutDrawerProps) => {
   const [instructions, setInstructions] = useState("");
   const [loading, setLoading] = useState(false);
 
+  // All hooks above — conditional render below
   if (!isOpen) return null;
 
   const tax = Math.round(totalPrice * 0.05);
