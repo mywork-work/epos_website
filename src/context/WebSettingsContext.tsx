@@ -35,7 +35,7 @@ export const WebSettingsProvider = ({ children }: { children: ReactNode }) => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch("/api/webSetting")
+    fetch("http://72.60.28.176:5000/api/webSetting")
       .then((res) => res.json())
       .then((json) => {
         if (json.success && json.data) {
