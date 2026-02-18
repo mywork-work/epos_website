@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState, ReactNode } from "react";
-import { getImageUrl } from "@/services/api";
+
+const IMAGE_BASE = "http://localhost:5000";
 
 export interface WebSettings {
   headerLogo: string;
@@ -35,23 +36,33 @@ export const WebSettingsProvider = ({ children }: { children: ReactNode }) => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch("http://72.60.28.176:5000/api/webSetting")
-      .then((res) => res.json())
+    console.log("[WebSettings] Fetching from http://localhost:5000/api/webSetting ...");
+    fetch("http://localhost:5000/api/webSetting")
+      .then((res) => {
+        console.log("[WebSettings] Response status:", res.status);
+        return res.json();
+      })
       .then((json) => {
+        console.log("[WebSettings] Raw API response:", JSON.stringify(json));
         if (json.success && json.data) {
           const d = json.data;
+          console.log("[WebSettings] Data received:", JSON.stringify(d));
           let locations: { city: string; address: string }[] = [];
           try {
             locations = typeof d.footerLocations === "string" ? JSON.parse(d.footerLocations) : d.footerLocations || [];
-          } catch {}
+          } catch (e) {
+            console.error("[WebSettings] Error parsing footerLocations:", e);
+          }
           let hours: Record<string, string> = {};
           try {
             hours = typeof d.openingHours === "string" ? JSON.parse(d.openingHours) : d.openingHours || {};
-          } catch {}
-          const logoUrl = d.headerLogo ? getImageUrl(d.headerLogo) : "";
+          } catch (e) {
+            console.error("[WebSettings] Error parsing openingHours:", e);
+          }
+          const logoUrl = d.headerLogo ? `${IMAGE_BASE}${d.headerLogo}` : "";
           const name = d.headerName || defaultSettings.headerName;
+          console.log("[WebSettings] Logo URL:", logoUrl, "| Name:", name);
 
-          // Update browser tab title and favicon
           document.title = name;
           if (logoUrl) {
             let link = document.querySelector("link[rel~='icon']") as HTMLLinkElement;
@@ -73,9 +84,14 @@ export const WebSettingsProvider = ({ children }: { children: ReactNode }) => {
             openingHours: hours,
             deliveryTime: d.deliveryTime || defaultSettings.deliveryTime,
           });
+          console.log("[WebSettings] Settings updated successfully");
+        } else {
+          console.warn("[WebSettings] API response missing success or data:", json);
         }
       })
-      .catch(() => {})
+      .catch((err) => {
+        console.error("[WebSettings] Fetch failed:", err);
+      })
       .finally(() => setLoading(false));
   }, []);
 
