@@ -48,9 +48,24 @@ export const WebSettingsProvider = ({ children }: { children: ReactNode }) => {
           try {
             hours = typeof d.openingHours === "string" ? JSON.parse(d.openingHours) : d.openingHours || {};
           } catch {}
+          const logoUrl = d.headerLogo ? getImageUrl(d.headerLogo) : "";
+          const name = d.headerName || defaultSettings.headerName;
+
+          // Update browser tab title and favicon
+          document.title = name;
+          if (logoUrl) {
+            let link = document.querySelector("link[rel~='icon']") as HTMLLinkElement;
+            if (!link) {
+              link = document.createElement("link");
+              link.rel = "icon";
+              document.head.appendChild(link);
+            }
+            link.href = logoUrl;
+          }
+
           setSettings({
-            headerLogo: d.headerLogo ? getImageUrl(d.headerLogo) : "",
-            headerName: d.headerName || defaultSettings.headerName,
+            headerLogo: logoUrl,
+            headerName: name,
             footerName: d.footerName || defaultSettings.footerName,
             footerContactNumber: d.footerContactNumber || "",
             footerEmail: d.footerEmail || "",
