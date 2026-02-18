@@ -1,6 +1,8 @@
 import { createContext, useContext, useEffect, useState, ReactNode } from "react";
 
-const IMAGE_BASE = "http://localhost:5000";
+const isDev = import.meta.env.DEV;
+const IMAGE_BASE = isDev ? "" : "http://72.60.28.176:5000";
+const WEB_SETTINGS_URL = isDev ? "/api/webSetting" : "http://72.60.28.176:5000/api/webSetting";
 
 export interface WebSettings {
   headerLogo: string;
@@ -36,8 +38,8 @@ export const WebSettingsProvider = ({ children }: { children: ReactNode }) => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    console.log("[WebSettings] Fetching from http://localhost:5000/api/webSetting ...");
-    fetch("http://localhost:5000/api/webSetting")
+    console.log("[WebSettings] Fetching from", WEB_SETTINGS_URL);
+    fetch(WEB_SETTINGS_URL)
       .then((res) => {
         console.log("[WebSettings] Response status:", res.status);
         return res.json();

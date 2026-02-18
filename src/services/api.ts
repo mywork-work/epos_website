@@ -1,5 +1,7 @@
-const IMAGE_BASE = "http://72.60.28.176:3004";
-const API_BASE = "";
+const isDev = import.meta.env.DEV;
+
+const IMAGE_BASE = isDev ? "" : "http://72.60.28.176:3004";
+const API_BASE = isDev ? "" : "http://72.60.28.176:3004";
 
 export interface ApiOutlet {
   id: number;
