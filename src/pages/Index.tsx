@@ -5,7 +5,7 @@ import HeroBanner from "@/components/HeroBanner";
 import CategoryBar from "@/components/CategoryBar";
 import MenuSection from "@/components/MenuSection";
 import DealsSection from "@/components/DealsSection";
-import DealsBanner from "@/components/DealsBanner";
+
 import CartDrawer from "@/components/CartDrawer";
 import CheckoutDrawer from "@/components/CheckoutDrawer";
 import OrderHistory from "@/components/OrderHistory";
@@ -98,8 +98,6 @@ const Index = () => {
       />
       <HeroBanner />
 
-      {/* Deals Banner - always shown if deals exist */}
-      {displayDeals.length > 0 && <DealsBanner deals={displayDeals} />}
 
       {selectedLocation && allCategories.length > 0 && (
         <CategoryBar categories={allCategories} activeCategory={activeCategory} onSelect={handleCategorySelect} />
