@@ -55,10 +55,22 @@ const CheckoutDrawer = ({ isOpen, onClose }: CheckoutDrawerProps) => {
       addOrder({
         id: Date.now().toString(),
         date: new Date().toISOString(),
-        items: items.map((ci) => ({ name: ci.item.name, quantity: ci.quantity, price: ci.item.price * ci.quantity })),
+        items: items.map((ci) => ({
+          name: ci.item.name,
+          quantity: ci.quantity,
+          price: ci.item.price * ci.quantity,
+          size: ci.item.selectedSize,
+        })),
         total,
+        subtotal: totalPrice,
+        tax,
+        delivery,
         address,
+        phone,
+        customerName: name,
+        instructions,
         status: "Placed",
+        outletName: selectedLocation?.name || "",
       });
 
       clearCart();
