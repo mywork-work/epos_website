@@ -68,8 +68,9 @@ export interface ApiMenuItemsResponse {
 export const getImageUrl = (path: string) => {
   if (!path) return "";
   if (path.startsWith("http")) return path;
-  const { API_BASE } = getConfig();
-  return `${API_BASE}${path}`;
+  // In dev, Vite proxy handles /uploads; in prod, prepend API_BASE
+  const base = import.meta.env.DEV ? "" : getConfig().API_BASE;
+  return `${base}${path}`;
 };
 
 export const fetchOutlets = async (): Promise<ApiOutlet[]> => {
