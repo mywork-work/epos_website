@@ -1,14 +1,24 @@
 import React, { createContext, useContext, useState, ReactNode } from "react";
 
+export interface CartItemData {
+  id: string | number;
+  name: string;
+  price: number;
+  image: string;
+  category?: string;
+  selectedSize?: string;
+  // Extra fields for order API
+  itemid?: string;
+  sectionId?: number;
+  variationId?: number;
+  sectionName?: string;
+  variation?: string;
+  isdeal?: boolean;
+  flavor?: string[];
+}
+
 export interface CartItem {
-  item: {
-    id: string | number;
-    name: string;
-    price: number;
-    image: string;
-    category?: string;
-    selectedSize?: string;
-  };
+  item: CartItemData;
   quantity: number;
 }
 

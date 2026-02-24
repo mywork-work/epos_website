@@ -54,15 +54,30 @@ const MenuSection = ({ title, items, id }: MenuSectionProps) => {
           image: getImageUrl(item.image),
           category: item.Menu.name,
           selectedSize,
+          itemid: String(item.id),
+          sectionId: item.menuId,
+          variationId: variation.id,
+          sectionName: item.Menu.name,
+          variation: selectedSize,
+          isdeal: false,
+          flavor: [],
         });
       }
     } else {
+      const firstVariation = item.MenuItemVariations[0];
       addToCart({
         id: item.id,
         name: item.name,
         price: getPrice(item),
         image: getImageUrl(item.image),
         category: item.Menu.name,
+        itemid: String(item.id),
+        sectionId: item.menuId,
+        variationId: firstVariation?.id || 0,
+        sectionName: item.Menu.name,
+        variation: firstVariation?.size || "",
+        isdeal: false,
+        flavor: [],
       });
     }
   };
