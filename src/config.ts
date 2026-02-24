@@ -18,7 +18,7 @@ export const loadConfig = async (): Promise<AppConfig> => {
   if (_loaded) return _config;
 
   try {
-    // In dev mode, Vite proxy handles /api/* so we keep bases empty
+    // In dev mode, Vite proxy handles /api/* and /uploads/* so keep bases empty
     if (import.meta.env.DEV) {
       _config = { API_BASE: "", WEB_SETTINGS_BASE: "" };
       _loaded = true;
