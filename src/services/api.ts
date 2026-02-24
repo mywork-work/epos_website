@@ -124,13 +124,25 @@ export const registerUser = async (email: string, password: string) => {
   return res.json();
 };
 
+export interface OrderItemPayload {
+  itemid: string;
+  sectionId: number;
+  variationId: number;
+  title: string;
+  sectionName: string;
+  variation: string;
+  price: string;
+  quantity: number;
+  flavor: string[];
+  isdeal: boolean;
+}
+
 export interface OrderPayload {
   customerName: string;
   address: string;
   phone: string;
   instructions: string;
-  menuItemIds: number[];
-  dealInfo: any;
+  items: OrderItemPayload[];
   outletId: number;
   deliveryCharge: number;
   tax: number;

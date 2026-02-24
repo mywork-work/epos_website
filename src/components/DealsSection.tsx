@@ -24,6 +24,13 @@ const DealsSection = ({ deals }: DealsSectionProps) => {
       price: parseFloat(deal.price),
       image: getImageUrl(deal.image),
       category: "Deals",
+      itemid: String(deal.id),
+      sectionId: deal.items?.[0]?.menuId || 0,
+      variationId: deal.items?.[0]?.menuItems?.[0]?.menuItemVariationId || 0,
+      sectionName: "deals",
+      variation: deal.items?.[0]?.menuItems?.[0]?.size || "",
+      isdeal: true,
+      flavor: [],
     });
   };
 
