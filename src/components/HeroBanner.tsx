@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import heroWrap from "@/assets/hero-wrap.jpg";
 import heroPizza from "@/assets/hero-pizza.jpg";
@@ -20,9 +20,29 @@ const slides = [
 
 const HeroBanner = () => {
   const [current, setCurrent] = useState(0);
+  const [isTransitioning, setIsTransitioning] = useState(false);
 
-  const prev = () => setCurrent((c) => (c === 0 ? slides.length - 1 : c - 1));
-  const next = () => setCurrent((c) => (c === slides.length - 1 ? 0 : c + 1));
+  // Auto-slide
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setIsTransitioning(true);
+      setTimeout(() => {
+        setCurrent((c) => (c === slides.length - 1 ? 0 : c + 1));
+        setIsTransitioning(false);
+      }, 300);
+    }, 5000);
+    return () => clearInterval(timer);
+  }, []);
+
+  const goTo = (dir: "prev" | "next") => {
+    setIsTransitioning(true);
+    setTimeout(() => {
+      setCurrent((c) =>
+        dir === "prev" ? (c === 0 ? slides.length - 1 : c - 1) : (c === slides.length - 1 ? 0 : c + 1)
+      );
+      setIsTransitioning(false);
+    }, 300);
+  };
 
   const slide = slides[current];
 
@@ -31,11 +51,11 @@ const HeroBanner = () => {
       <img
         src={slide.image}
         alt={slide.title}
-        className="h-full w-full object-cover transition-all duration-500"
+        className={`h-full w-full object-cover transition-all duration-700 ${isTransitioning ? "scale-105 opacity-0" : "scale-100 opacity-100"}`}
       />
       <div className="absolute inset-0 hero-gradient opacity-60" />
       <div className="absolute inset-0 flex items-center px-8 sm:px-16">
-        <div>
+        <div className={`transition-all duration-500 ${isTransitioning ? "opacity-0 translate-y-4" : "opacity-100 translate-y-0"}`}>
           <p className="text-sm font-bold uppercase tracking-widest text-primary-foreground sm:text-lg">
             {slide.subtitle}
           </p>
@@ -48,15 +68,26 @@ const HeroBanner = () => {
         </div>
       </div>
 
+      {/* Slide indicators */}
+      <div className="absolute bottom-4 left-1/2 flex -translate-x-1/2 gap-2">
+        {slides.map((_, i) => (
+          <button
+            key={i}
+            onClick={() => { setIsTransitioning(true); setTimeout(() => { setCurrent(i); setIsTransitioning(false); }, 300); }}
+            className={`h-2 rounded-full transition-all duration-300 ${i === current ? "w-8 bg-secondary" : "w-2 bg-primary-foreground/50 hover:bg-primary-foreground/80"}`}
+          />
+        ))}
+      </div>
+
       <button
-        onClick={prev}
-        className="absolute left-2 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded bg-secondary text-secondary-foreground shadow-lg transition hover:brightness-90"
+        onClick={() => goTo("prev")}
+        className="absolute left-2 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded bg-secondary text-secondary-foreground shadow-lg transition-all hover:brightness-90 hover:scale-110"
       >
         <ChevronLeft className="h-6 w-6" />
       </button>
       <button
-        onClick={next}
-        className="absolute right-2 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded bg-secondary text-secondary-foreground shadow-lg transition hover:brightness-90"
+        onClick={() => goTo("next")}
+        className="absolute right-2 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded bg-secondary text-secondary-foreground shadow-lg transition-all hover:brightness-90 hover:scale-110"
       >
         <ChevronRight className="h-6 w-6" />
       </button>
