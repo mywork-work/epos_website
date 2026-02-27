@@ -135,6 +135,8 @@ export interface OrderItemPayload {
   quantity: number;
   flavor: string[];
   isdeal: boolean;
+  subTotal: string;
+  deliveryCharge: string;
 }
 
 export interface OrderPayload {
