@@ -1,5 +1,3 @@
-import { useState } from "react";
-
 interface CategoryBarProps {
   categories: string[];
   activeCategory: string;
@@ -14,13 +12,16 @@ const CategoryBar = ({ categories, activeCategory, onSelect }: CategoryBarProps)
           <button
             key={cat}
             onClick={() => onSelect(cat)}
-            className={`whitespace-nowrap rounded px-4 py-2 text-sm font-bold uppercase tracking-wide transition-colors ${
+            className={`relative whitespace-nowrap rounded px-4 py-2 text-sm font-bold uppercase tracking-wide transition-all duration-300 ${
               activeCategory === cat
-                ? "border-b-2 border-foreground text-foreground"
-                : "text-secondary-foreground/70 hover:text-secondary-foreground"
+                ? "text-foreground scale-105"
+                : "text-secondary-foreground/70 hover:text-secondary-foreground hover:scale-105"
             }`}
           >
             {cat}
+            {activeCategory === cat && (
+              <span className="absolute bottom-0 left-1/2 h-0.5 w-3/4 -translate-x-1/2 rounded-full bg-foreground transition-all duration-300" />
+            )}
           </button>
         ))}
       </div>

@@ -3,6 +3,7 @@ import { useWebSettings } from "@/context/WebSettingsContext";
 import { useCart } from "@/context/CartContext";
 import { useLocation } from "@/context/LocationContext";
 import { useAuth } from "@/context/AuthContext";
+import { useState, useEffect, useRef } from "react";
 
 interface HeaderProps {
   onCartOpen: () => void;
@@ -15,6 +16,17 @@ const Header = ({ onCartOpen, onOrderHistory, hasDeals }: HeaderProps) => {
   const { selectedLocation, setShowLocationPopup } = useLocation();
   const { user, setShowAuthPopup, logout } = useAuth();
   const { settings } = useWebSettings();
+  const [cartBounce, setCartBounce] = useState(false);
+  const prevItems = useRef(totalItems);
+
+  // Bounce cart icon when items change
+  useEffect(() => {
+    if (totalItems > prevItems.current) {
+      setCartBounce(true);
+      setTimeout(() => setCartBounce(false), 500);
+    }
+    prevItems.current = totalItems;
+  }, [totalItems]);
 
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-card shadow-sm">
@@ -42,7 +54,7 @@ const Header = ({ onCartOpen, onOrderHistory, hasDeals }: HeaderProps) => {
         {/* Deliver to */}
         <button
           onClick={() => setShowLocationPopup(true)}
-          className="hidden items-center gap-2 md:flex"
+          className="hidden items-center gap-2 md:flex transition-colors hover:bg-muted rounded-lg px-3 py-2"
         >
           <MapPin className="h-5 w-5 text-foreground" />
           <div className="text-left">
@@ -63,7 +75,7 @@ const Header = ({ onCartOpen, onOrderHistory, hasDeals }: HeaderProps) => {
                 const el = document.getElementById("section-deals");
                 if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
               }}
-              className="flex items-center gap-1 rounded-full bg-primary/10 px-3 py-2 text-xs font-bold text-primary transition-colors hover:bg-primary/20"
+              className="flex items-center gap-1 rounded-full bg-primary/10 px-3 py-2 text-xs font-bold text-primary transition-all hover:bg-primary/20 hover:scale-105"
               title="View Deals"
             >
               <Flame className="h-4 w-4" />
@@ -72,18 +84,18 @@ const Header = ({ onCartOpen, onOrderHistory, hasDeals }: HeaderProps) => {
           )}
           <button
             onClick={onOrderHistory}
-            className="flex h-10 w-10 items-center justify-center rounded-full transition-colors hover:bg-muted"
+            className="flex h-10 w-10 items-center justify-center rounded-full transition-all hover:bg-muted hover:scale-110"
             title="Order History"
           >
             <Clock className="h-5 w-5 text-foreground" />
           </button>
           <button
             onClick={onCartOpen}
-            className="relative flex h-10 w-10 items-center justify-center rounded-full transition-colors hover:bg-muted"
+            className={`relative flex h-10 w-10 items-center justify-center rounded-full transition-all hover:bg-muted hover:scale-110 ${cartBounce ? "cart-bounce" : ""}`}
           >
             <ShoppingCart className="h-5 w-5 text-foreground" />
             {totalItems > 0 && (
-              <span className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground">
+              <span className={`absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground transition-transform ${cartBounce ? "scale-125" : "scale-100"}`}>
                 {totalItems}
               </span>
             )}
@@ -91,14 +103,14 @@ const Header = ({ onCartOpen, onOrderHistory, hasDeals }: HeaderProps) => {
           {user ? (
             <div className="hidden items-center gap-2 sm:flex">
               <span className="text-xs text-muted-foreground">{user.email}</span>
-              <button onClick={logout} className="rounded-full p-2 hover:bg-muted" title="Logout">
+              <button onClick={logout} className="rounded-full p-2 hover:bg-muted transition-all hover:scale-110" title="Logout">
                 <LogOut className="h-4 w-4 text-foreground" />
               </button>
             </div>
           ) : (
             <button
               onClick={() => setShowAuthPopup(true)}
-              className="hidden rounded-full border border-border px-4 py-2 text-sm font-semibold transition-colors hover:bg-muted sm:block"
+              className="hidden rounded-full border border-border px-4 py-2 text-sm font-semibold transition-all hover:bg-muted hover:scale-105 sm:block"
             >
               Sign In / Register
             </button>
