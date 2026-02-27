@@ -55,6 +55,8 @@ const CheckoutDrawer = ({ isOpen, onClose }: CheckoutDrawerProps) => {
           quantity: ci.quantity,
           flavor: ci.item.flavor || [],
           isdeal: ci.item.isdeal || false,
+          subTotal: (ci.item.price * ci.quantity).toFixed(2),
+          deliveryCharge: delivery.toFixed(2),
         })),
         outletId: selectedLocation ? selectedLocation.id : 1,
         deliveryCharge: delivery,
