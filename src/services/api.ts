@@ -115,7 +115,7 @@ export const loginUser = async (email: string, password: string) => {
 
 export const registerUser = async (email: string, password: string) => {
   const { API_BASE } = getConfig();
-  const res = await fetch(`${API_BASE}/api/lregister`, {
+  const res = await fetch(`${API_BASE}/api/register`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ email, password }),

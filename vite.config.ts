@@ -13,7 +13,7 @@ export default defineConfig(({ mode }) => ({
     },
     proxy: {
       "/api/webSetting": {
-        target: "http://72.60.28.176:5000",
+        target: "http://72.60.28.176:3004",
         changeOrigin: true,
         secure: false,
       },
